@@ -1,0 +1,7 @@
+{
+ "T-008": {"scope": 3, "complexity": 1, "swp": 4, "rationale": "Bốn môi trường làm theo cùng một mẫu; PITR và quyền truy cập là cấu hình, không có logic mới."},
+ "T-009": {"scope": 2, "complexity": 3, "swp": 4, "rationale": "Một chỗ sửa trong route() nhưng xử lý tranh chấp khóa và thứ tự commit, cần test giả lập lỗi DB."},
+ "T-019": {"scope": 3, "complexity": 2, "swp": 5, "rationale": "Bốn API cùng đổi, thêm cấu hình phiên theo thiết bị; logic quyền đã có từ T-011, T-012."},
+ "T-065": {"scope": 2, "complexity": 1, "swp": 3, "rationale": "Một API đọc, thêm ba mảng từ bảng đã có sau migration order_lines."},
+ "T-133": {"scope": 1, "complexity": 2, "swp": 2, "rationale": "Việc BrSE: soạn câu hỏi và đối chiếu với LAB-1; thời gian chờ khách không tính."}
+}

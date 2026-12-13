@@ -4,7 +4,6 @@
 Usage: python build-backlog-markdown.py <lab5-root>
 """
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
@@ -17,16 +16,15 @@ spec.loader.exec_module(cgb)
 
 def main():
     state = cgb.load_state()
-    payload = json.loads((ROOT / ".state/swp/payload-final.json").read_text(encoding="utf-8"))
-    num2key = {v["number"]: k for k, v in state["issues"].items()}
-    swp = {num2key[int(i["issueRef"].split("#")[1])]: i["finalSWP"] for i in payload["issues"]}
+    swp = cgb.load_swp(state)
     rows = cgb.read_rows()
     cgb.plan_sprints(rows)
     num = lambda k: state["issues"][k]["number"]
     tot = lambda rs, f: sum(f(r) for r in rs)
     out = ["# Backlog LAB-5 — Product B (Yuki Cold Chain)\n",
            "Sinh từ `backlog/backlog.csv` bằng `tools/build-backlog-markdown.py`. "
-           "Giờ KH = giờ gốc, cộng 25% với task 🚚 (ràng buộc giờ làm tài xế 2024).\n",
+           "Giờ KH = giờ gốc; task 🚚 (ràng buộc giờ làm tài xế 2024) cộng 25% giờ dự phòng, làm tròn lên theo từng task. "
+           "SWP của issue thêm sau lần chấm nằm ở `backlog/swp-additions.json`.\n",
            "## Tổng hợp theo epic\n",
            "| Epic | Issue | Số task | SWP | Giờ gốc | Giờ KH |", "|---|---|---:|---:|---:|---:|"]
     for code, (name, _) in cgb.EPICS.items():

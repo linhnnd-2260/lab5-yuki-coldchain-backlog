@@ -53,16 +53,18 @@ DOD = ("Code và unit test chạy xanh; review bởi 1 người; lỗi trả đ�
 
 
 def gh(args, input_text=None, retries=3):
+    err = ""
     for attempt in range(retries):
         p = subprocess.run(["gh", *args], input=input_text, capture_output=True,
                            text=True, encoding="utf-8")
         if p.returncode == 0:
             return p.stdout
-        if "rate limit" in p.stderr.lower() or "502" in p.stderr or "abuse" in p.stderr.lower():
+        err = p.stderr.strip()
+        if "rate limit" in err.lower() or "502" in err or "abuse" in err.lower():
             time.sleep(20 * (attempt + 1))
             continue
-        raise RuntimeError(f"gh {' '.join(args[:4])} failed: {p.stderr.strip()}")
-    raise RuntimeError(f"gh {' '.join(args[:4])} failed after retries")
+        break
+    raise RuntimeError(f"gh {' '.join(args[:4])} failed: {err}")
 
 
 def graphql(query, **variables):
@@ -86,7 +88,18 @@ def read_rows():
         h = int(r["hours"])
         r["hours_plan"] = math.ceil(h * (1 + BUFFER)) if r["constraint"] == "Y" else h
         r["deps"] = [d.strip() for d in r["depends"].split(";") if d.strip()]
+        r["earliest"] = int(r.get("earliest") or 1) - 1
     return rows
+
+
+def load_swp(state):
+    """Reviewed SWP per task: the estimate-swp payload plus tasks added after that run."""
+    payload = json.loads((ROOT / ".state" / "swp" / "payload-final.json").read_text(encoding="utf-8"))
+    num2key = {v["number"]: k for k, v in state["issues"].items()}
+    swp = {num2key[int(i["issueRef"].split("#")[1])]: i["finalSWP"] for i in payload["issues"]}
+    extra = json.loads((ROOT / "backlog" / "swp-additions.json").read_text(encoding="utf-8"))
+    swp.update({k: v["swp"] for k, v in extra.items()})
+    return swp
 
 
 def plan_sprints(rows):
@@ -99,7 +112,7 @@ def plan_sprints(rows):
         for r in list(pending):
             if any(d not in done for d in r["deps"]):
                 continue
-            earliest = max([done[d] for d in r["deps"]] or [0])
+            earliest = max([done[d] for d in r["deps"]] + [r["earliest"]])
             s = earliest
             while s < len(SPRINTS) - 1 and load[(r["owner"], s)] + r["hours_plan"] > CAPACITY[r["owner"]]:
                 s += 1
@@ -112,7 +125,11 @@ def plan_sprints(rows):
         if not progressed:
             raise RuntimeError(f"dependency cycle or unknown dep in {[r['id'] for r in pending]}")
     for r in rows:
-        assert all(by_id[d]["sprint"] <= r["sprint"] for d in r["deps"]), r["id"]
+        if any(by_id[d]["sprint"] > r["sprint"] for d in r["deps"]):
+            raise RuntimeError(f"{r['id']} planned before one of its dependencies")
+    over = [(o, s + 1, h) for (o, s), h in load.items() if h > CAPACITY[o]]
+    if over:
+        print(f"WARNING over capacity (owner, sprint, hours): {over}", file=sys.stderr)
     return load
 
 
@@ -146,7 +163,13 @@ def create_issue(state, key, title, body, labels):
     args = ["api", f"repos/{OWNER}/{REPO}/issues", "-X", "POST", "-f", f"title={title}", "-f", f"body={body}"]
     for l in labels:
         args += ["-f", f"labels[]={l}"]
-    res = json.loads(gh(args))
+    try:
+        res = json.loads(gh(args, retries=1))
+    except RuntimeError:
+        recent = json.loads(gh(["api", f"repos/{OWNER}/{REPO}/issues?state=all&per_page=20&sort=created&direction=desc"]))
+        res = next((i for i in recent if i["title"] == title), None)
+        if res is None:
+            raise
     state["issues"][key] = {"number": res["number"], "id": res["id"], "node_id": res["node_id"], "url": res["html_url"]}
     save_state(state)
     time.sleep(1.2)
@@ -251,10 +274,10 @@ def cmd_project():
         res = json.loads(gh(["project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json"]))
         state["project"] = {"number": res["number"], "id": res["id"], "url": res["url"]}
         save_state(state)
+        gh(["project", "edit", str(res["number"]), "--owner", OWNER, "--visibility", "PUBLIC",
+            "--description", "LAB-5 Product B: epic → issue → sub-issue, SWP, giờ ước lượng, sprint giả lập"])
+        gh(["project", "link", str(res["number"]), "--owner", OWNER, "--repo", f"{OWNER}/{REPO}"])
     pnum, pid = str(state["project"]["number"]), state["project"]["id"]
-    gh(["project", "edit", pnum, "--owner", OWNER, "--visibility", "PUBLIC",
-        "--description", "LAB-5 Product B: epic → issue → sub-issue, SWP, giờ ước lượng, sprint giả lập"])
-    gh(["project", "link", pnum, "--owner", OWNER, "--repo", f"{OWNER}/{REPO}"])
     fields = project_fields(pid)
     if "SWP" not in fields:
         gh(["project", "field-create", pnum, "--owner", OWNER, "--name", "SWP", "--data-type", "NUMBER"])
@@ -270,7 +293,10 @@ def cmd_project():
                 p=pid, its=[{"title": t, "startDate": d, "duration": 14} for t, d in SPRINTS])
     fields = project_fields(pid)
     status = fields["Status"]
-    if [o["name"] for o in status["options"]] != ["Todo", "In Progress", "In Review", "Blocked", "Done"]:
+    names = [o["name"] for o in status["options"]]
+    if names not in (["Todo", "In Progress", "Done"], ["Todo", "In Progress", "In Review", "Blocked", "Done"]):
+        raise RuntimeError(f"Status options were changed by hand ({names}); fix them on the board first")
+    if names == ["Todo", "In Progress", "Done"]:
         graphql("""mutation($f:ID!,$o:[ProjectV2SingleSelectFieldOptionInput!]!){updateProjectV2Field(input:{
           fieldId:$f,singleSelectOptions:$o}){projectV2Field{... on ProjectV2SingleSelectField{id}}}}""",
                 f=status["id"], o=[{"name": n, "color": c, "description": d} for n, c, d in [
@@ -278,8 +304,10 @@ def cmd_project():
                     ("In Review", "BLUE", "Chờ review"), ("Blocked", "RED", "Bị chặn"), ("Done", "GREEN", "Xong")]])
         fields = project_fields(pid)
     state.setdefault("items", {})
+    new_items = set()
     for key, info in state["issues"].items():
         if key not in state["items"]:
+            new_items.add(key)
             res = json.loads(gh(["project", "item-add", pnum, "--owner", OWNER, "--url", info["url"], "--format", "json"]))
             state["items"][key] = res["id"]
             save_state(state)
@@ -292,9 +320,8 @@ def cmd_project():
         updates += [
             (item, fields["Phụ trách (giả định)"]["id"], {"singleSelectOptionId": owner_opt[r["owner"]]}),
             (item, fields["Sprint"]["id"], {"iterationId": its[SPRINTS[r["sprint"]][0]]}),
-            (item, fields["Status"]["id"], {"singleSelectOptionId": todo}),
         ]
-    for key in list(EPICS) + list(STORIES):
+    for key in new_items:
         updates.append((state["items"][key], fields["Status"]["id"], {"singleSelectOptionId": todo}))
     set_fields_batch(pid, updates)
     print(f"project={state['project']['url']} items={len(state['items'])} updates={len(updates)}")

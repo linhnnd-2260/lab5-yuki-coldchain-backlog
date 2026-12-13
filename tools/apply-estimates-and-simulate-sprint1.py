@@ -18,7 +18,7 @@ cgb = importlib.util.module_from_spec(spec)
 sys.argv = [sys.argv[0], str(ROOT), "noop"]
 spec.loader.exec_module(cgb)
 
-DAYS = ["12-14", "12-15", "12-16", "12-17", "12-18", "12-21", "12-22", "12-23", "12-24", "12-25"]
+DAYS = ["14/12", "15/12", "16/12", "17/12", "18/12", "21/12", "22/12", "23/12", "24/12", "25/12"]
 # Simulated Sprint 1 outcome: task -> (status, day index finished or None)
 SPRINT1 = {
     "T-004": ("Done", 1), "T-011": ("Done", 4), "T-110": ("Done", 2), "T-001": ("Done", 3),
@@ -37,9 +37,7 @@ PARENT_STATUS = {"E00": "In Progress", "E01": "In Progress", "E02": "In Progress
 
 def load():
     state = cgb.load_state()
-    payload = json.loads((ROOT / ".state/swp/payload-final.json").read_text(encoding="utf-8"))
-    num2key = {v["number"]: k for k, v in state["issues"].items()}
-    swp = {num2key[int(i["issueRef"].split("#")[1])]: i["finalSWP"] for i in payload["issues"]}
+    swp = cgb.load_swp(state)
     rows = cgb.read_rows()
     cgb.plan_sprints(rows)
     return state, swp, rows
@@ -57,7 +55,8 @@ def rollups(rows, swp):
 
 def burndown(rows, swp):
     s1 = [r for r in rows if r["sprint"] == 0]
-    assert set(SPRINT1) == {r["id"] for r in s1}, set(SPRINT1) ^ {r["id"] for r in s1}
+    if set(SPRINT1) != {r["id"] for r in s1}:
+        raise RuntimeError(f"Sprint 1 plan changed: {set(SPRINT1) ^ {r['id'] for r in s1}}")
     total = sum(swp[r["id"]] for r in s1)
     out = []
     for d, day in enumerate(DAYS):
@@ -78,7 +77,7 @@ def burndown(rows, swp):
 def svg(bd):
     w, h, l, r_, t, b = 720, 380, 56, 120, 72, 44
     pw, ph = w - l - r_, h - t - b
-    ymax = math.ceil(bd["total"] / 10) * 10
+    ymax = max(10, math.ceil(bd["total"] / 10) * 10)
     n = len(bd["days"])
     x = lambda i: l + pw * i / n
     y = lambda v: t + ph * (1 - v / ymax)
