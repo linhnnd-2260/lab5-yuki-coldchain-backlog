@@ -76,7 +76,7 @@ def burndown(rows, swp):
 
 
 def svg(bd):
-    w, h, l, r_, t, b = 720, 360, 56, 120, 48, 44
+    w, h, l, r_, t, b = 720, 380, 56, 120, 72, 44
     pw, ph = w - l - r_, h - t - b
     ymax = math.ceil(bd["total"] / 10) * 10
     n = len(bd["days"])
@@ -107,8 +107,8 @@ def svg(bd):
 {dots}
 <text x="{x(n) + 8:.1f}" y="{y(0) + 4:.1f}" font-size="12" fill="#666666">Lý tưởng: 0</text>
 <text x="{x(n) + 8:.1f}" y="{y(last["actual"]) + 4:.1f}" font-size="12" fill="#191919">Thực tế: {last["actual"]}</text>
-<g font-size="12" fill="#191919"><line x1="{l + pw - 210}" x2="{l + pw - 186}" y1="{t - 4}" y2="{t - 4}" stroke="#257de0" stroke-width="2"/><text x="{l + pw - 180}" y="{t}">Thực tế</text>
-<line x1="{l + pw - 120}" x2="{l + pw - 96}" y1="{t - 4}" y2="{t - 4}" stroke="#666666" stroke-width="2" stroke-dasharray="6 4"/><text x="{l + pw - 90}" y="{t}">Lý tưởng</text></g>
+<g font-size="12" fill="#191919"><line x1="{l + pw - 210}" x2="{l + pw - 186}" y1="{t - 18}" y2="{t - 18}" stroke="#257de0" stroke-width="2"/><text x="{l + pw - 180}" y="{t - 14}">Thực tế</text>
+<line x1="{l + pw - 120}" x2="{l + pw - 96}" y1="{t - 18}" y2="{t - 18}" stroke="#666666" stroke-width="2" stroke-dasharray="6 4"/><text x="{l + pw - 90}" y="{t - 14}">Lý tưởng</text></g>
 </svg>'''
 
 

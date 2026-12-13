@@ -16,7 +16,7 @@
 | GitHub Project | https://github.com/users/linhnnd-2260/projects/1 |
 | Báo cáo HTML chấm SWP | [`swp-report/report.html`](swp-report/report.html) — tải về rồi mở bằng trình duyệt |
 
-Repo và Project để public. Đã mở thử cả hai bằng cửa sổ ẩn danh, không đăng nhập.
+Repo và Project để public. Đã kiểm ngày 13/12/2026: repo, Project, issue và ảnh burndown đều mở được khi không đăng nhập.
 
 ## Cấu trúc repo
 
