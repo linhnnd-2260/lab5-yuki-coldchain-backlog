@@ -21,18 +21,18 @@ spec.loader.exec_module(cgb)
 DAYS = ["14/12", "15/12", "16/12", "17/12", "18/12", "21/12", "22/12", "23/12", "24/12", "25/12"]
 # Simulated Sprint 1 outcome: task -> (status, day index finished or None)
 SPRINT1 = {
-    "T-004": ("Done", 1), "T-011": ("Done", 4), "T-110": ("Done", 2), "T-001": ("Done", 3),
-    "T-003": ("Done", 3), "T-002": ("Done", 4), "T-006": ("Done", 4), "T-017": ("Done", 4),
-    "T-117": ("Done", 4), "T-005": ("Done", 5), "T-013": ("Done", 5), "T-015": ("Done", 6),
-    "T-021": ("Done", 6), "T-027": ("Done", 7),
-    "T-012": ("In Review", None), "T-114": ("In Review", None),
-    "T-016": ("In Progress", None), "T-018": ("In Progress", None), "T-141": ("In Progress", None),
-    "T-131": ("Blocked", None),
-    "T-093": ("Todo", None), "T-102": ("Todo", None), "T-142": ("Todo", None),
+    "T-004": ("Done", 1), "T-110": ("Done", 2), "T-001": ("Done", 3), "T-003": ("Done", 3),
+    "T-002": ("Done", 4), "T-006": ("Done", 4), "T-117": ("Done", 4), "T-011": ("Done", 5),
+    "T-017": ("Done", 6), "T-015": ("Done", 6), "T-005": ("Done", 7),
+    "T-013": ("In Review", None), "T-114": ("In Review", None),
+    "T-012": ("In Progress", None), "T-021": ("In Progress", None), "T-018": ("In Progress", None),
+    "T-141": ("In Progress", None), "T-131": ("In Progress", None),
+    "T-016": ("Todo", None), "T-027": ("Todo", None), "T-093": ("Todo", None),
+    "T-102": ("Todo", None), "T-142": ("Todo", None),
 }
 PARENT_STATUS = {"E00": "In Progress", "E01": "In Progress", "E02": "In Progress",
                  "E09": "In Progress", "E10": "In Progress", "S9.3": "In Progress",
-                 "S9.7": "Blocked"}
+                 "S9.7": "In Progress"}
 
 
 def load():
@@ -134,6 +134,12 @@ def apply_project(state, swp, rows, agg):
             cgb.gh(["issue", "close", num, "-R", f"{cgb.OWNER}/{cgb.REPO}", "--reason", "completed",
                     "--comment", "Done trong Sprint 1 (giả lập LAB-5)."])
             state.setdefault("closed", {})[t] = True
+            cgb.save_state(state)
+        elif st != "Done" and state.get("closed", {}).get(t):
+            num = str(state["issues"][t]["number"])
+            cgb.gh(["issue", "reopen", num, "-R", f"{cgb.OWNER}/{cgb.REPO}",
+                    "--comment", "Mở lại: kịch bản Sprint 1 giả lập được người duyệt sửa, issue chưa xong."])
+            del state["closed"][t]
             cgb.save_state(state)
     return len(ups)
 

@@ -1,7 +1,7 @@
 # Ước lượng — SWP và giờ
 
 Báo cáo HTML của skill chấm SWP: [`swp-report/report.html`](swp-report/report.html). Tải về rồi mở bằng trình duyệt, không cần mạng.
-Báo cáo HTML chấm 90 issue. 5 issue thêm sau vòng review (#109–#113) được chấm bằng cùng ma trận, ghi ở [`backlog/swp-additions.json`](backlog/swp-additions.json).
+Báo cáo HTML chấm 90 issue. 5 issue thêm sau vòng review (#109–#113) được chấm bằng cùng ma trận, ghi ở [`backlog/swp-additions.json`](backlog/swp-additions.json). Người duyệt đã xem từng issue trong 5 issue này và giữ nguyên điểm.
 
 **Cách chấm**
 - Mỗi issue được chấm trên 2 trục: **Scope** (độ rộng: 1, 2, 3, 5, 8, 13) và **Complexity** (độ khó: 0, 1, 2, 3, 5, 8).
@@ -11,7 +11,7 @@ Báo cáo HTML chấm 90 issue. 5 issue thêm sau vòng review (#109–#113) đ�
 ## 1. Issue mẫu
 
 Năm dòng đầu là 5 issue đại diện do skill tự chọn: nhỏ nhất, gần trung vị, lớn nhất, ngoại lệ, và độ tin cậy thấp nhất. Người duyệt chấm từng issue qua 2 vòng: chọn mức khó, rồi chọn điểm.
-Hai dòng cuối là issue mà SWP thấp so với giờ. Phần chốt ở hai dòng này do AI đề xuất, chưa qua người duyệt chấm riêng.
+Hai dòng cuối là issue mà SWP thấp so với giờ. Phần chốt ở hai dòng này do AI đề xuất. Người duyệt đã xem lại riêng và giữ nguyên SWP lẫn giờ.
 
 | Issue | Skill chấm (Scope × Complexity → SWP) | Người duyệt chốt | Lý do |
 |---|---|---|---|
@@ -20,8 +20,8 @@ Hai dòng cuối là issue mà SWP thấp so với giờ. Phần chốt ở hai 
 | #54 T-051 Migration order_lines | S5 × C3 → 10 | 10 SWP (vừa) | Ba bước: mở rộng, bù dữ liệu, thu hẹp. Phải giữ nguyên đơn cũ một SKU. Đây là issue lớn nhất backlog |
 | #78 T-101 Migration 9 bảng điều xe | S5 × C2 → 8 | 8 SWP (vừa) | Chín bảng mới kèm RLS và trigger append-only, nhưng không phải chuyển dữ liệu cũ |
 | #104 T-131 [BrSE] OPS-LAW-01 | S2 × C1 → 3 | 3 SWP (dễ) | Việc tài liệu và câu hỏi cho khách. Thời gian chờ khách trả lời không tính vào điểm |
-| #85 T-112 Quy tắc duty_day | S1 × C2 → 2 | Giữ 2 SWP; giờ ước lượng 20 (25 giờ kế hoạch) — AI đề xuất | Skill coi đây là một quy tắc nhỏ. Thực tế phải xét 2 cửa sổ 24 giờ, ca qua đêm và khoảng cảnh báo. Nhóm quy tắc này không có issue đại diện, nên không hiệu chỉnh được; bù bằng giờ |
-| #87 T-114 Quy tắc continuous_drive | S1 × C2 → 2 | Giữ 2 SWP; giờ ước lượng 18 (23 giờ kế hoạch) — AI đề xuất | Cùng lý do với #85: cộng dồn giờ lái và giờ nghỉ, nghỉ tối thiểu mỗi lần, ca biên đúng mốc 4 giờ |
+| #85 T-112 Quy tắc duty_day | S1 × C2 → 2 | Giữ 2 SWP; giờ ước lượng 20 (25 giờ kế hoạch) — AI đề xuất, người duyệt đồng ý | Skill coi đây là một quy tắc nhỏ. Thực tế phải xét 2 cửa sổ 24 giờ, ca qua đêm và khoảng cảnh báo. Nhóm quy tắc này không có issue đại diện, nên không hiệu chỉnh được; bù bằng giờ |
+| #87 T-114 Quy tắc continuous_drive | S1 × C2 → 2 | Giữ 2 SWP; giờ ước lượng 18 (23 giờ kế hoạch) — AI đề xuất, người duyệt đồng ý | Cùng lý do với #85: cộng dồn giờ lái và giờ nghỉ, nghỉ tối thiểu mỗi lần, ca biên đúng mốc 4 giờ |
 
 **Kết quả hiệu chỉnh:** người duyệt giữ nguyên cả 5 issue đại diện, nên không issue nào bị đổi điểm theo nhóm.
 

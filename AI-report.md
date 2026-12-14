@@ -13,7 +13,7 @@ Các script AI viết nằm trong [`tools/`](tools/). Skill cá nhân cài ở m
 | Đưa lên GitHub | `tools/create-github-backlog.py` (AI viết, chạy bằng `gh`) | `plan` xếp sprint theo phụ thuộc và năng lực; `issues` tạo issue và nối sub-issue; `project` tạo Project và field | 113 issue (#1–#113). Project 1 có Status, Sprint, Phụ trách |
 | Chấm SWP | `tkm:estimate-swp`, mức `medium` | Skill đọc các item của Project và chọn issue lá để chấm; epic và story chỉ cộng tổng. 89 issue chia 5 lô, mỗi lô một agent con (model Sonnet) chấm Scope và Complexity theo rubric của skill, trả JSON. Issue #108 thêm sau được chấm bù riêng. Agent chính kiểm từng dòng theo schema rồi chọn 5 issue đại diện | `swp-report/report.html`: 90 issue, 339 SWP |
 | Duyệt đại diện | `tkm:estimate-swp` hỏi người duyệt | Mỗi issue 2 câu hỏi: chọn mức khó (rất dễ…rất khó), rồi chọn điểm trong khoảng của mức đó | Người duyệt giữ nguyên 5/5 issue; không hiệu chỉnh theo nhóm |
-| Chấm 5 issue thêm sau review | Claude Code, dùng ma trận của skill | Chấm Scope và Complexity bằng tay, ghi lý do từng issue | `backlog/swp-additions.json`: 18 SWP. Tổng mới 357 SWP |
+| Chấm 5 issue thêm sau review | Claude Code, dùng ma trận của skill | Chấm Scope và Complexity bằng tay, ghi lý do từng issue | `backlog/swp-additions.json`: 18 SWP. Tổng mới 357 SWP. Người duyệt xem từng issue, giữ nguyên 5/5 |
 | Ghi SWP lên Project | `tools/apply-estimates-and-simulate-sprint1.py` | Skill `estimate-swp` chỉ đọc, không ghi lên tracker. Script đọc kết quả đã duyệt của skill và `swp-additions.json`, rồi ghi field `SWP` và `Giờ ước lượng` bằng GraphQL `updateProjectV2ItemFieldValue` (mỗi request ghi 25 thay đổi). Epic và story nhận tổng của issue con | 113 item có SWP và giờ. Đọc lại Project bằng `gh project item-list` thì tổng SWP issue lá là 357 |
 | Ra giờ | Claude Code | Ước lượng giờ trực tiếp từ spec, rồi đối chiếu với `SWP × 3`. Issue lệch quá 2 lần thì xem lại từng cái | 1094 giờ gốc, 1193 giờ kế hoạch |
 | Báo cáo tiến độ | Claude Code, `dataviz` | Kịch bản Sprint 1 giả lập: ai xong ngày nào, việc gì bị chặn. Script đặt Status, đóng issue Done, tính burndown và vẽ SVG theo quy tắc của `dataviz`: một trục, nét 2px, chữ màu trung tính, có bảng số liệu đi kèm | `progress-report.md`, `progress/sprint1-burndown.svg` |
@@ -25,11 +25,17 @@ Các script AI viết nằm trong [`tools/`](tools/). Skill cá nhân cài ở m
 - Chọn sản phẩm, nguồn tài liệu, thứ tự làm, mã học viên.
 - Chấm 5 issue đại diện của SWP.
 - Đọc kết quả review ở cuối mục này và quyết định sửa toàn bộ.
+- Yêu cầu kiểm tra thật việc mở repo, Project, issue không cần đăng nhập, thay vì chỉ ghi "đã public" (xem README).
+- Sửa kết luận sai của agent review bảo mật: agent cho rằng `linhnnd-2260` là tài khoản cá nhân; người làm bài xác nhận đây là tài khoản công ty.
+
+**Vòng duyệt thứ hai của người làm bài** (sau khi sửa theo 8 skill review). AI đưa từng mục kèm đề xuất và vài mức khác để chọn:
+- SWP của 5 issue thêm sau review (#109–#113): mỗi issue một câu hỏi, có điểm AI chấm (Scope × Complexity) và 3 mức khác. Người duyệt giữ nguyên cả 5.
+- #85, #87 (2 SWP nhưng 18–20 giờ): chọn giữa giữ SWP và giờ, nâng SWP lên 3 hoặc 4, hoặc giảm giờ. Người duyệt giữ nguyên SWP và giờ.
+- Kịch bản Sprint 1: người duyệt chỉ ra 3 chỗ không thực tế. AI sửa kịch bản theo đó (dòng 11 ở bảng dưới).
 
 **Bước AI tự quyết, chưa có người duyệt riêng**
-- Giờ ước lượng của từng issue, gồm cả việc giữ giờ cho #85, #87 dù SWP thấp.
-- SWP của 5 issue thêm sau review (#109–#113).
-- Kịch bản Sprint 1 giả lập.
+- Giờ ước lượng của các issue còn lại.
+- Cách cân tải Sprint 2 trong rủi ro 4 của `progress-report.md`.
 
 **Bước AI tự kiểm bằng script**
 - Mỗi dòng chấm của agent con được kiểm theo schema của skill. Số issue đã chấm phải bằng đúng tập đã chọn.
@@ -63,6 +69,8 @@ Các script AI viết nằm trong [`tools/`](tools/). Skill cá nhân cài ở m
 | 7 | Kịch bản giả lập ban đầu cho #26 xong trước #19 mà nó phụ thuộc | Script kiểm phụ thuộc của kịch bản | Dời ngày xong của #26 sang 18/12, vẽ lại burndown |
 | 8 | Bản nháp ghi sai số issue, sai sprint, sai tổng phần 2024, sai hạn trả lời OPS-LAW-01 | Đối chiếu bằng script; `review-doc`, `delivery-tracker` | Sửa từng số |
 | 9 | Script `project` đặt lại mọi Status về Todo; retry khi lỗi 502 có thể tạo issue trùng | `review-code` | Sửa script: chỉ đặt Todo cho item mới; không thử lại lệnh tạo issue mà tìm issue vừa tạo theo tiêu đề |
+| 10 | Agent review bảo mật kết luận repo được tạo bằng tài khoản cá nhân | Người làm bài đọc báo cáo review | Người làm bài xác nhận `linhnnd-2260` là tài khoản công ty; bỏ cảnh báo này |
+| 11 | Kịch bản Sprint 1 không thực tế ở 3 chỗ: Dev-B làm khoảng 6,3 giờ/ngày trong khi năng lực 5,4 giờ/ngày; #104 chờ khách suốt sprint; 14/23 issue Done là lạc quan cho sprint đầu | Người làm bài duyệt kịch bản | RBAC #26 dời sang 21/12, kéo theo #27, #28, #31, #32. Audit #23 dời sang 23/12; #34, #40 chưa xong. Khách trả lời một phần OPS-LAW-01 ngày 22/12, #104 chuyển sang In Progress. Kết quả: 11 Done, 40/84 SWP. Mở lại #28, #34, #40 trên GitHub, vẽ lại burndown, viết lại tải Sprint 2 và rủi ro |
 
 **Chỗ khác với quy trình chuẩn của skill chấm SWP:** agent con được đọc file lô của mình, thay vì nhận dữ liệu trong prompt. Báo cáo HTML đã ghi điểm này ở phần ghi chú.
 

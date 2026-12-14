@@ -7,7 +7,7 @@
 - **PREMISE**: có thay đổi so với LAB-4, gồm 3 dòng: bỏ job ERP, mail, lưu trữ khỏi đợt này; khung giờ nhận hàng chỉ có issue làm rõ; upload POD làm theo ADR-002. Thêm 8 giả định về nhân sự, lịch, giờ dự phòng và các chỗ thiết kế để ngỏ (xem [PREMISE.md](PREMISE.md)).
 - **Backlog**: 11 epic, 7 story (chỉ epic E09 có tầng story), 95 issue. Tổng **357 SWP**, **1193 giờ kế hoạch**.
 - **Ràng buộc giờ làm tài xế 2024 (拘束時間)**: tách thành 32 issue riêng, nhãn `constraint:2024-driver-hours`. Mỗi issue được cộng thêm 25% giờ dự phòng.
-- **Sprint giả lập**: Sprint 1 (14/12 – 25/12/2026). Xong 49/84 SWP; 1 issue bị chặn vì chờ khách trả lời OPS-LAW-01.
+- **Sprint giả lập**: Sprint 1 (14/12 – 25/12/2026). Xong 40/84 SWP; OPS-LAW-01 khách mới trả lời một phần.
 
 ## Liên kết
 
