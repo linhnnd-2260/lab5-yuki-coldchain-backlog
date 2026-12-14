@@ -32,10 +32,10 @@ Các script AI viết nằm trong [`tools/`](tools/). Skill cá nhân cài ở m
 - SWP của 5 issue thêm sau review (#109–#113): mỗi issue một câu hỏi, có điểm AI chấm (Scope × Complexity) và 3 mức khác. Người duyệt giữ nguyên cả 5.
 - #85, #87 (2 SWP nhưng 18–20 giờ): chọn giữa giữ SWP và giờ, nâng SWP lên 3 hoặc 4, hoặc giảm giờ. Người duyệt giữ nguyên SWP và giờ.
 - Kịch bản Sprint 1: người duyệt chỉ ra 3 chỗ không thực tế. AI sửa kịch bản theo đó (dòng 11 ở bảng dưới).
+- Cân tải Sprint 2 (rủi ro 4 của `progress-report.md`): mỗi người vượt năng lực (Dev-A, Dev-B, Dev-D) một câu hỏi, có đề xuất của AI, rủi ro của đề xuất và 2 cách khác. Người duyệt chọn đề xuất của AI cho cả 3, gồm cả việc Dev-B review code #111 sau khi chuyển sang Dev-C.
 
 **Bước AI tự quyết, chưa có người duyệt riêng**
-- Giờ ước lượng của các issue còn lại.
-- Cách cân tải Sprint 2 trong rủi ro 4 của `progress-report.md`.
+- Giờ ước lượng của các issue không thuộc nhóm đại diện, #85, #87 và #109–#113.
 
 **Bước AI tự kiểm bằng script**
 - Mỗi dòng chấm của agent con được kiểm theo schema của skill. Số issue đã chấm phải bằng đúng tập đã chọn.
